@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AURUM Motors – Luxury Car Showroom</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #B8963E;
+    --gold-light: #D4AF6A;
+    --gold-pale: #F5EDD6;
+    --black: #0A0A0A;
+    --dark: #111111;
+    --dark2: #1A1A1A;
+    --dark3: #222222;
+    --text: #E8E4DC;
+    --text-muted: #8A8278;
+    --white: #FAFAF8;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Montserrat', sans-serif;
+    background: var(--black);
+    color: var(--text);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ── CUSTOM CURSOR (desktop only) ── */
+  #cursor, #cursor-ring { display: none; }
+  @media (hover: hover) and (pointer: fine) {
+    body { cursor: none; }
+    #cursor {
+      display: block;
+      position: fixed; width: 8px; height: 8px;
+      background: var(--gold); border-radius: 50%;
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width 0.3s, height 0.3s;
+    }
+    #cursor-ring {
+      display: block;
+      position: fixed; width: 36px; height: 36px;
+      border: 1px solid rgba(184,150,62,0.5); border-radius: 50%;
+      pointer-events: none; z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: left 0.12s ease, top 0.12s ease, width 0.3s, height 0.3s;
+    }
+  }
+
+  /* ══════════════════════════════════════
+     NAV
+  ══════════════════════════════════════ */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 24px 60px;
+    background: linear-gradient(to bottom, rgba(10,10,10,0.95) 0%, transparent 100%);
+    transition: background 0.4s;
+  }
+  nav.scrolled { background: rgba(10,10,10,0.98); border-bottom: 1px solid rgba(184,150,62,0.15); }
+
+  .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px; font-weight: 300; letter-spacing: 6px;
+    color: var(--gold-light); text-transform: uppercase;
+  }
+  .logo span { color: var(--text); }
+
+  .nav-links { display: flex; gap: 40px; list-style: none; }
+  .nav-links a {
+    font-size: 10px; font-weight: 400; letter-spacing: 3px;
+    text-transform: uppercase; color: var(--text-muted);
+    text-decoration: none; transition: color 0.3s; cursor: none;
+  }
+  .nav-links a:hover { color: var(--gold-light); }
+
+  .nav-cta {
+    font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+    padding: 10px 28px; border: 1px solid var(--gold); color: var(--gold);
+    background: transparent; cursor: none; transition: all 0.3s; text-decoration: none;
+  }
+  .nav-cta:hover { background: var(--gold); color: var(--black); }
+
+  /* hamburger – hidden on desktop */
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 4px; }
+  .hamburger span { display: block; width: 24px; height: 1px; background: var(--gold-light); transition: all 0.3s; }
+  .hamburger.open span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+  .hamburger.open span:nth-child(2) { opacity: 0; }
+  .hamburger.open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+  /* mobile drawer */
+  .mobile-menu {
+    display: none; position: fixed; inset: 0; z-index: 99;
+    background: rgba(10,10,10,0.97); flex-direction: column;
+    align-items: center; justify-content: center; gap: 40px;
+  }
+  .mobile-menu.open { display: flex; }
+  .mobile-menu a {
+    font-size: 13px; letter-spacing: 5px; text-transform: uppercase;
+    color: var(--text-muted); text-decoration: none; transition: color 0.3s;
+  }
+  .mobile-menu a:hover { color: var(--gold-light); }
+  .mobile-menu .mob-cta {
+    margin-top: 16px; padding: 14px 36px;
+    border: 1px solid var(--gold); color: var(--gold);
+    font-size: 10px; letter-spacing: 3px;
+  }
+
+  /* ══════════════════════════════════════
+     HERO
+  ══════════════════════════════════════ */
+  #hero {
+    position: relative; height: 100vh; min-height: 600px;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 60% 50%, #1a1208 0%, #0A0A0A 70%);
+  }
+
+  .car-scene {
+    position: absolute; right: -2%; top: 50%; transform: translateY(-50%);
+    width: 65%; max-width: 900px; opacity: 0;
+    animation: carReveal 1.8s ease-out 0.5s forwards;
+  }
+  @keyframes carReveal {
+    0%  { opacity: 0; transform: translateY(-50%) translateX(80px); }
+    100%{ opacity: 1; transform: translateY(-50%) translateX(0); }
+  }
+
+  .ground-line {
+    position: absolute; bottom: 18%; left: 0; right: 0; height: 1px;
+    background: linear-gradient(to right, transparent 0%, rgba(184,150,62,0.3) 30%, rgba(184,150,62,0.6) 60%, transparent 100%);
+  }
+  .spotlight {
+    position: absolute; bottom: 18%; right: 15%; width: 55%; height: 70%;
+    background: radial-gradient(ellipse at 70% 100%, rgba(184,150,62,0.07) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .hero-content {
+    position: relative; z-index: 2;
+    left: -12%; max-width: 560px;
+    opacity: 0; animation: heroIn 1.2s ease-out 0.3s forwards;
+  }
+  @keyframes heroIn {
+    0%  { opacity: 0; transform: translateY(30px); }
+    100%{ opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-sub {
+    font-size: 10px; letter-spacing: 6px; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 20px; display: block;
+  }
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(48px, 6vw, 86px); font-weight: 300; line-height: 1.05;
+    color: var(--white); margin-bottom: 28px;
+  }
+  .hero-title em { font-style: italic; color: var(--gold-light); }
+
+  .hero-desc {
+    font-size: 12px; font-weight: 300; line-height: 1.9;
+    color: var(--text-muted); margin-bottom: 44px; letter-spacing: 0.5px;
+    max-width: 380px;
+  }
+
+  .hero-btns { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+
+  .btn-primary {
+    font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+    padding: 16px 40px; background: var(--gold); color: var(--black);
+    border: none; font-family: 'Montserrat', sans-serif;
+    cursor: none; transition: all 0.3s; font-weight: 500;
+    text-decoration: none; display: inline-block;
+  }
+  .btn-primary:hover { background: var(--gold-light); transform: translateY(-2px); }
+
+  .btn-ghost {
+    font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--text-muted); cursor: none; display: flex;
+    align-items: center; gap: 10px; transition: color 0.3s;
+    text-decoration: none; background: none; border: none;
+    font-family: 'Montserrat', sans-serif;
+  }
+  .btn-ghost::after { content: '→'; color: var(--gold); font-size: 14px; }
+  .btn-ghost:hover { color: var(--text); }
+
+  .hero-stats {
+    position: absolute; bottom: 60px; left: 60px;
+    display: flex; gap: 60px;
+    opacity: 0; animation: heroIn 1.2s ease-out 1s forwards;
+  }
+  .stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 36px; font-weight: 300; color: var(--gold-light); line-height: 1;
+  }
+  .stat-label {
+    font-size: 9px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--text-muted); margin-top: 6px;
+  }
+
+  .scroll-hint {
+    position: absolute; bottom: 60px; right: 60px;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    opacity: 0; animation: heroIn 1.2s ease-out 1.2s forwards;
+  }
+  .scroll-text { font-size: 8px; letter-spacing: 3px; color: var(--text-muted); text-transform: uppercase; }
+  .scroll-line { width: 1px; height: 60px; background: linear-gradient(to bottom, var(--gold), transparent); animation: scrollPulse 2s ease-in-out infinite; }
+  @keyframes scrollPulse { 0%,100%{opacity:0.3} 50%{opacity:1} }
+
+  /* ══════════════════════════════════════
+     SECTION COMMON
+  ══════════════════════════════════════ */
+  section { padding: 120px 60px; }
+
+  .section-label {
+    font-size: 9px; letter-spacing: 5px; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 16px; display: block;
+  }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(36px, 4vw, 56px); font-weight: 300;
+    color: var(--white); line-height: 1.1;
+  }
+  .section-title em { font-style: italic; color: var(--gold-light); }
+
+  .gold-divider { width: 60px; height: 1px; background: var(--gold); margin: 28px 0; }
+
+  /* ══════════════════════════════════════
+     MODELS
+  ══════════════════════════════════════ */
+  #models { background: var(--black); }
+  .models-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 60px; }
+
+  .models-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+
+  .model-card {
+    position: relative; overflow: hidden; cursor: none;
+    aspect-ratio: 4/3; background: var(--dark2);
+    transition: transform 0.6s cubic-bezier(0.16,1,0.3,1);
+  }
+  .model-card:hover { transform: scale(1.02); z-index: 2; }
+  .model-card:hover .model-overlay { opacity: 1; }
+  .model-card:hover .model-info  { transform: translateY(0); }
+
+  .model-visual {
+    width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 30px;
+  }
+  .model-overlay {
+    position: absolute; inset: 0; opacity: 0;
+    background: linear-gradient(to top, rgba(10,10,10,0.95) 0%, rgba(10,10,10,0.3) 60%, transparent 100%);
+    transition: opacity 0.4s;
+  }
+  .model-info {
+    position: absolute; bottom: 0; left: 0; right: 0; padding: 32px;
+    transform: translateY(20px); transition: transform 0.4s ease;
+  }
+  .model-name { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 300; color: var(--white); }
+  .model-type { font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); margin-top: 4px; }
+  .model-price { font-size: 13px; font-weight: 300; color: var(--text-muted); margin-top: 12px; }
+  .model-cta {
+    display: inline-block; margin-top: 16px; font-size: 9px; letter-spacing: 3px;
+    text-transform: uppercase; color: var(--gold); border-bottom: 1px solid var(--gold);
+    padding-bottom: 2px; cursor: none; background: none;
+    border-top: none; border-left: none; border-right: none;
+    font-family: 'Montserrat', sans-serif;
+  }
+  .badge-new {
+    position: absolute; top: 20px; right: 20px;
+    font-size: 8px; letter-spacing: 3px; text-transform: uppercase;
+    padding: 6px 14px; border: 1px solid var(--gold); color: var(--gold);
+    background: rgba(10,10,10,0.8);
+  }
+
+  /* ══════════════════════════════════════
+     FEATURES
+  ══════════════════════════════════════ */
+  #features { background: var(--dark); text-align: center; }
+  .features-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px; margin-top: 60px; }
+  .feature-item { text-align: center; }
+  .feature-icon {
+    width: 64px; height: 64px; margin: 0 auto 24px;
+    border: 1px solid rgba(184,150,62,0.3);
+    display: flex; align-items: center; justify-content: center; position: relative;
+  }
+  .feature-icon::before { content: ''; position: absolute; inset: 6px; border: 1px solid rgba(184,150,62,0.1); }
+  .feature-title { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 400; color: var(--white); margin-bottom: 12px; }
+  .feature-desc { font-size: 11px; font-weight: 300; color: var(--text-muted); line-height: 1.8; }
+
+  /* ══════════════════════════════════════
+     EXPERIENCE
+  ══════════════════════════════════════ */
+  #experience { background: var(--black); padding: 0; }
+  .exp-grid { display: grid; grid-template-columns: 1fr 1fr; min-height: 600px; }
+  .exp-visual {
+    background: var(--dark2); position: relative;
+    overflow: hidden; min-height: 600px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .exp-content { padding: 120px 80px; display: flex; flex-direction: column; justify-content: center; }
+  .exp-content p { font-size: 12px; font-weight: 300; line-height: 2; color: var(--text-muted); margin-top: 28px; }
+  .exp-list { list-style: none; margin-top: 40px; }
+  .exp-list li {
+    font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--text-muted); padding: 14px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    display: flex; align-items: center; gap: 16px;
+  }
+  .exp-list li::before { content: '—'; color: var(--gold); font-size: 14px; }
+
+  /* ══════════════════════════════════════
+     TESTIMONIALS
+  ══════════════════════════════════════ */
+  #testimonials { background: var(--dark); text-align: center; }
+  .testimonials-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin-top: 60px; }
+  .testimonial-card {
+    padding: 48px 36px; background: var(--dark3);
+    border-top: 1px solid rgba(184,150,62,0.2); transition: border-color 0.3s;
+  }
+  .testimonial-card:hover { border-color: var(--gold); }
+  .testimonial-quote { font-family: 'Cormorant Garamond', serif; font-size: 64px; color: var(--gold); line-height: 0.8; margin-bottom: 24px; opacity: 0.6; }
+  .testimonial-text { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 17px; font-weight: 300; line-height: 1.9; color: var(--text-muted); }
+  .testimonial-author { margin-top: 28px; font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); }
+
+  /* ══════════════════════════════════════
+     CONTACT
+  ══════════════════════════════════════ */
+  #contact { background: var(--black); display: grid; grid-template-columns: 1fr 1fr; gap: 100px; align-items: start; }
+  .contact-form { display: flex; flex-direction: column; gap: 0; }
+  .form-group { position: relative; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 8px; }
+  .form-group input, .form-group select {
+    width: 100%; background: none; border: none; outline: none;
+    padding: 20px 0 16px; font-family: 'Montserrat', sans-serif;
+    font-size: 12px; font-weight: 300; color: var(--text); letter-spacing: 1px; cursor: none;
+  }
+  .form-group select option { background: var(--dark); }
+  .form-group label {
+    position: absolute; top: 20px; left: 0; font-size: 9px;
+    letter-spacing: 3px; text-transform: uppercase; color: var(--text-muted);
+    pointer-events: none; transition: all 0.3s;
+  }
+  .form-group input:focus ~ label,
+  .form-group input:not(:placeholder-shown) ~ label { top: 2px; font-size: 8px; color: var(--gold); }
+  .form-group::after {
+    content: ''; position: absolute; bottom: -1px; left: 0;
+    width: 0; height: 1px; background: var(--gold); transition: width 0.4s;
+  }
+  .form-group:focus-within::after { width: 100%; }
+  .form-group:focus-within { border-color: transparent; }
+  .form-submit {
+    margin-top: 40px; padding: 18px 48px; background: var(--gold);
+    color: var(--black); border: none; font-family: 'Montserrat', sans-serif;
+    font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+    font-weight: 500; cursor: pointer; transition: all 0.3s; align-self: flex-start;
+  }
+  .form-submit:hover { background: var(--gold-light); transform: translateY(-2px); }
+
+  .contact-info h3 { font-family: 'Cormorant Garamond', serif; font-size: 40px; font-weight: 300; color: var(--white); margin-bottom: 8px; }
+  .contact-info h3 em { font-style: italic; color: var(--gold-light); }
+  .showroom-details { margin-top: 48px; }
+  .detail-row { display: flex; gap: 20px; padding: 20px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .detail-label { font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); min-width: 80px; }
+  .detail-value { font-size: 12px; font-weight: 300; color: var(--text-muted); line-height: 1.7; }
+
+  /* ══════════════════════════════════════
+     FOOTER
+  ══════════════════════════════════════ */
+  footer { background: var(--dark2); padding: 60px 60px 40px; border-top: 1px solid rgba(184,150,62,0.15); }
+  .footer-top { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 60px; margin-bottom: 60px; }
+  .footer-brand p { font-size: 11px; font-weight: 300; color: var(--text-muted); line-height: 1.9; margin-top: 16px; max-width: 280px; }
+  .footer-col h4 { font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); margin-bottom: 24px; }
+  .footer-col ul { list-style: none; }
+  .footer-col ul li { margin-bottom: 12px; }
+  .footer-col ul li a { font-size: 11px; font-weight: 300; color: var(--text-muted); text-decoration: none; transition: color 0.3s; }
+  .footer-col ul li a:hover { color: var(--gold-light); }
+  .footer-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 32px; border-top: 1px solid rgba(255,255,255,0.06); }
+  .footer-copy { font-size: 10px; color: var(--text-muted); letter-spacing: 1px; }
+  .footer-socials { display: flex; gap: 24px; }
+  .footer-socials a { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); text-decoration: none; transition: color 0.3s; }
+  .footer-socials a:hover { color: var(--gold); }
+
+  /* ══════════════════════════════════════
+     REVEAL ANIMATIONS
+  ══════════════════════════════════════ */
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* ══════════════════════════════════════
+     PARTICLES
+  ══════════════════════════════════════ */
+  .particles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .particle {
+    position: absolute; width: 1px; height: 1px;
+    background: var(--gold); border-radius: 50%;
+    animation: float linear infinite; opacity: 0;
+  }
+  @keyframes float {
+    0%  { transform: translateY(100%) translateX(0);   opacity: 0; }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.2; }
+    100%{ transform: translateY(-200px) translateX(30px); opacity: 0; }
+  }
+
+/* ══════════════════════════════════════
+   ██  MOBILE RESPONSIVE (FIXED)  ██
+══════════════════════════════════════ */
+@media (max-width: 768px) {
+  body { cursor: auto; }
+
+  /* NAV */
+  nav { padding: 20px 24px; }
+  .logo { font-size: 20px; letter-spacing: 4px; }
+  .nav-links, .nav-cta { display: none; }
+  .hamburger { display: flex; }
+
+  /* HERO */
+  #hero {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start; /* FIX */
+    padding-top: 100px;
+    padding-bottom: 60px;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    left: 0;
+    margin-top: 180px; /* PUSH BELOW CAR */
+    padding: 0 24px;
+    max-width: 100%;
+    text-align: left;
+  }
+
+  .hero-title {
+    font-size: clamp(32px, 9vw, 48px); /* PREVENT OVERFLOW */
+    margin-bottom: 16px;
+  }
+
+  .hero-desc {
+    font-size: 11px;
+    margin-bottom: 24px;
+    max-width: 100%;
+  }
+
+  .hero-btns { gap: 14px; }
+  .btn-primary { padding: 12px 24px; font-size: 9px; }
+
+  /* CAR FIX */
+  .car-scene {
+    width: 120%;
+    right: -10%;
+    top: 8%;
+    transform: none;
+    opacity: 0.4;
+    z-index: 0; /* SEND BEHIND TEXT */
+    animation: carRevealMob 1.8s ease-out 0.5s forwards;
+  }
+
+  @keyframes carRevealMob {
+    0%  { opacity: 0; transform: translateX(60px); }
+    100%{ opacity: 0.4; transform: translateX(0); }
+  }
+
+  /* STATS FIX */
+  .hero-stats {
+    position: relative; /* KEY FIX */
+    left: 0;
+    bottom: 0;
+    margin-top: 40px;
+    padding: 0 24px;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .stat-num { font-size: 26px; }
+  .stat-label { font-size: 8px; }
+
+  .scroll-hint { display: none; }
+
+  /* SECTIONS */
+  section { padding: 72px 24px; }
+
+  /* MODELS */
+  .models-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .models-grid { grid-template-columns: 1fr; }
+  .model-card { aspect-ratio: 16/9; }
+
+  .model-overlay { opacity: 1; }
+  .model-info {
+    transform: translateY(0);
+    padding: 25px;
+  }
+
+  .model-name { font-size: 22px; }
+  .model-price { margin-top: 6px; }
+  .model-cta { margin-top: 10px; }
+
+  /* FEATURES */
+  .features-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+    margin-top: 40px;
+  }
+
+  .feature-icon {
+    width: 50px;
+    height: 50px;
+    margin-bottom: 14px;
+  }
+
+  .feature-title { font-size: 16px; }
+
+  /* EXPERIENCE */
+  .exp-grid { grid-template-columns: 1fr; }
+  .exp-visual { min-height: 320px; }
+
+  .exp-content { padding: 60px 24px; }
+  .exp-list li {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+  }
+
+  /* TESTIMONIALS */
+  .testimonials-grid { grid-template-columns: 1fr; }
+  .testimonial-card { padding: 32px 20px; }
+  .testimonial-text { font-size: 15px; }
+
+  /* CONTACT */
+  #contact {
+    grid-template-columns: 1fr;
+    gap: 50px;
+  }
+
+  .contact-info h3 { font-size: 30px; }
+
+  /* FOOTER */
+  footer { padding: 48px 24px 32px; }
+
+  .footer-top {
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+  }
+
+  .footer-brand { grid-column: 1 / -1; }
+
+  .footer-bottom {
+    flex-direction: column;
+    gap: 16px;
+    text-align: center;
+  }
+
+  .footer-socials { justify-content: center; }
+}
+
+/* EXTRA SMALL */
+@media (max-width: 400px) {
+  .hero-title { font-size: 30px; }
+  .features-grid { grid-template-columns: 1fr; }
+  .footer-top { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- ── NAV ── -->
+<nav id="navbar">
+  <div class="logo">AURUM <span>Motors</span></div>
+  <ul class="nav-links">
+    <li><a href="#models">Models</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Book a Visit</a>
+  <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- Mobile Drawer -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#models"     onclick="toggleMenu()">Models</a>
+  <a href="#experience" onclick="toggleMenu()">Experience</a>
+  <a href="#about"      onclick="toggleMenu()">About</a>
+  <a href="#contact"    onclick="toggleMenu()">Contact</a>
+  <a href="#contact" class="mob-cta" onclick="toggleMenu()">Book a Visit</a>
+</div>
+
+<!-- ── HERO ── -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="particles" id="particles"></div>
+  <div class="spotlight"></div>
+  <div class="ground-line"></div>
+
+  <!-- SVG Car -->
+  <svg class="car-scene" viewBox="0 0 900 420" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="bodyGrad" cx="50%" cy="40%" r="60%">
+        <stop offset="0%" stop-color="#3a3020"/>
+        <stop offset="60%" stop-color="#1a1508"/>
+        <stop offset="100%" stop-color="#0a0800"/>
+      </radialGradient>
+      <radialGradient id="wheelGrad" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#444"/>
+        <stop offset="70%" stop-color="#222"/>
+        <stop offset="100%" stop-color="#111"/>
+      </radialGradient>
+      <radialGradient id="glassGrad" cx="50%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="rgba(180,160,80,0.25)"/>
+        <stop offset="100%" stop-color="rgba(100,90,40,0.05)"/>
+      </radialGradient>
+      <filter id="glow">
+        <feGaussianBlur stdDeviation="3" result="blur"/>
+        <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      <linearGradient id="chromeTrim" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%"   stop-color="#6a5a2a"/>
+        <stop offset="30%"  stop-color="#D4AF6A"/>
+        <stop offset="60%"  stop-color="#B8963E"/>
+        <stop offset="100%" stop-color="#6a5a2a"/>
+      </linearGradient>
+      <linearGradient id="headlight" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%"   stop-color="rgba(255,240,180,0.9)"/>
+        <stop offset="100%" stop-color="rgba(255,240,180,0.1)"/>
+      </linearGradient>
+      <linearGradient id="taillight" x1="100%" y1="0%" x2="0%" y2="0%">
+        <stop offset="0%"   stop-color="rgba(200,30,20,0.9)"/>
+        <stop offset="100%" stop-color="rgba(200,30,20,0.1)"/>
+      </linearGradient>
+      <radialGradient id="groundReflect" cx="50%" cy="0%" r="50%">
+        <stop offset="0%"   stop-color="rgba(184,150,62,0.15)"/>
+        <stop offset="100%" stop-color="rgba(184,150,62,0)"/>
+      </radialGradient>
+    </defs>
+    <ellipse cx="450" cy="355" rx="340" ry="18" fill="url(#groundReflect)"/>
+    <path d="M120,310 L120,270 Q125,240 155,225 L260,185 Q310,165 390,160 L530,158 Q600,158 640,170 L720,195 Q760,210 770,240 L775,270 L775,310 Z" fill="url(#bodyGrad)" stroke="#2a2010" stroke-width="1"/>
+    <path d="M120,310 L120,295 Q200,285 450,282 Q700,285 775,295 L775,310 Z" fill="#0d0b06"/>
+    <path d="M230,295 Q340,285 560,285 Q660,287 720,292" fill="none" stroke="rgba(184,150,62,0.2)" stroke-width="1"/>
+    <path d="M250,280 Q360,270 570,270 Q655,272 700,278" fill="none" stroke="rgba(184,150,62,0.12)" stroke-width="0.8"/>
+    <path d="M270,225 Q285,190 320,175 L420,165 L500,163 Q530,163 545,170 L570,190 Q580,205 575,225 Z" fill="url(#glassGrad)" stroke="rgba(184,150,62,0.3)" stroke-width="1"/>
+    <path d="M290,222 Q300,195 330,182 L390,172 L450,170" fill="none" stroke="rgba(255,240,180,0.12)" stroke-width="3" stroke-linecap="round"/>
+    <path d="M575,225 L575,195 Q600,175 640,170 L700,178 Q730,185 745,200 L750,225 Z" fill="url(#glassGrad)" stroke="rgba(184,150,62,0.3)" stroke-width="1"/>
+    <line x1="268" y1="226" x2="295" y2="190" stroke="url(#chromeTrim)" stroke-width="2"/>
+    <line x1="574" y1="226" x2="600" y2="180" stroke="url(#chromeTrim)" stroke-width="1.5"/>
+    <path d="M270,226 Q320,200 450,193 Q530,191 575,200 L575,226 Z" fill="#0f0d08" stroke="rgba(184,150,62,0.2)" stroke-width="0.8"/>
+    <path d="M155,230 Q250,220 450,216 Q600,216 745,228" fill="none" stroke="url(#chromeTrim)" stroke-width="1.5"/>
+    <path d="M155,285 Q300,278 450,276 Q600,276 745,284" fill="none" stroke="rgba(184,150,62,0.5)" stroke-width="1"/>
+    <path d="M120,280 L120,295 Q130,305 155,308 L160,310 L120,310 Z" fill="#0a0800"/>
+    <rect x="125" y="265" width="30" height="26" rx="2" fill="#080600"/>
+    <line x1="125" y1="270" x2="155" y2="270" stroke="url(#chromeTrim)" stroke-width="1"/>
+    <line x1="125" y1="275" x2="155" y2="275" stroke="url(#chromeTrim)" stroke-width="1"/>
+    <line x1="125" y1="280" x2="155" y2="280" stroke="url(#chromeTrim)" stroke-width="1"/>
+    <line x1="125" y1="285" x2="155" y2="285" stroke="url(#chromeTrim)" stroke-width="1"/>
+    <line x1="125" y1="290" x2="155" y2="290" stroke="url(#chromeTrim)" stroke-width="0.5"/>
+    <rect x="125" y="265" width="30" height="26" rx="2" fill="none" stroke="url(#chromeTrim)" stroke-width="1.5"/>
+    <path d="M127,245 Q132,238 148,236 L162,236 Q172,238 175,246 L175,258 Q165,265 148,264 Q133,262 127,255 Z" fill="#0d0b06"/>
+    <path d="M130,248 Q134,243 148,241 L160,241 Q168,243 170,249 L170,256 Q162,261 148,260 Q135,259 130,254 Z" fill="url(#headlight)" opacity="0.8" filter="url(#glow)"/>
+    <line x1="130" y1="246" x2="170" y2="246" stroke="rgba(255,240,180,0.9)" stroke-width="1.5" filter="url(#glow)"/>
+    <path d="M755,240 L770,244 L773,255 L770,268 L755,268 Z" fill="#0d0b06"/>
+    <path d="M757,243 L768,246 L770,255 L768,266 L757,266 Z" fill="url(#taillight)" opacity="0.9" filter="url(#glow)"/>
+    <circle cx="148" cy="310" r="8" fill="none" stroke="url(#chromeTrim)" stroke-width="1.5"/>
+    <text x="148" y="314" text-anchor="middle" fill="url(#chromeTrim)" font-size="8" font-family="serif">A</text>
+    <circle cx="225" cy="335" r="52" fill="#0a0900" stroke="rgba(184,150,62,0.4)" stroke-width="1"/>
+    <circle cx="225" cy="335" r="44" fill="url(#wheelGrad)"/>
+    <circle cx="225" cy="335" r="30" fill="none" stroke="rgba(184,150,62,0.5)" stroke-width="1.5"/>
+    <circle cx="225" cy="335" r="10" fill="#1a1a1a" stroke="url(#chromeTrim)" stroke-width="1.5"/>
+    <g stroke="url(#chromeTrim)" stroke-width="1.5">
+      <line x1="225" y1="305" x2="225" y2="318"/>
+      <line x1="225" y1="352" x2="225" y2="365"/>
+      <line x1="195" y1="335" x2="208" y2="335"/>
+      <line x1="242" y1="335" x2="255" y2="335"/>
+      <line x1="204" y1="314" x2="213" y2="323"/>
+      <line x1="237" y1="347" x2="246" y2="356"/>
+      <line x1="246" y1="314" x2="237" y2="323"/>
+      <line x1="204" y1="347" x2="213" y2="356"/>
+    </g>
+    <circle cx="225" cy="335" r="7" fill="#111" stroke="url(#chromeTrim)" stroke-width="1"/>
+    <ellipse cx="225" cy="387" rx="48" ry="4" fill="rgba(0,0,0,0.6)"/>
+    <circle cx="660" cy="335" r="52" fill="#0a0900" stroke="rgba(184,150,62,0.4)" stroke-width="1"/>
+    <circle cx="660" cy="335" r="44" fill="url(#wheelGrad)"/>
+    <circle cx="660" cy="335" r="30" fill="none" stroke="rgba(184,150,62,0.5)" stroke-width="1.5"/>
+    <circle cx="660" cy="335" r="10" fill="#1a1a1a" stroke="url(#chromeTrim)" stroke-width="1.5"/>
+    <g stroke="url(#chromeTrim)" stroke-width="1.5">
+      <line x1="660" y1="305" x2="660" y2="318"/>
+      <line x1="660" y1="352" x2="660" y2="365"/>
+      <line x1="630" y1="335" x2="643" y2="335"/>
+      <line x1="677" y1="335" x2="690" y2="335"/>
+      <line x1="639" y1="314" x2="648" y2="323"/>
+      <line x1="672" y1="347" x2="681" y2="356"/>
+      <line x1="681" y1="314" x2="672" y2="323"/>
+      <line x1="639" y1="347" x2="648" y2="356"/>
+    </g>
+    <circle cx="660" cy="335" r="7" fill="#111" stroke="url(#chromeTrim)" stroke-width="1"/>
+    <ellipse cx="660" cy="387" rx="48" ry="4" fill="rgba(0,0,0,0.6)"/>
+    <rect x="750" y="302" width="22" height="6" rx="3" fill="#111" stroke="url(#chromeTrim)" stroke-width="1"/>
+    <rect x="750" y="312" width="22" height="6" rx="3" fill="#111" stroke="url(#chromeTrim)" stroke-width="1"/>
+    <path d="M178,245 L192,243 L194,250 L180,253 Z" fill="#0d0b08" stroke="rgba(184,150,62,0.3)" stroke-width="0.8"/>
+    <text x="420" y="308" text-anchor="middle" fill="rgba(184,150,62,0.6)" font-size="9" font-family="Montserrat,sans-serif" letter-spacing="4" font-weight="300">GT · SERIES</text>
+  </svg>
+
+  <div class="hero-content">
+    <span class="hero-sub">Aurum Motors · Est. 1987</span>
+    <h1 class="hero-title">Drive the <em>Art</em><br>of Luxury</h1>
+    <p class="hero-desc">Where precision engineering meets timeless elegance. Each vehicle in our collection is a masterpiece of craftsmanship, designed for those who demand perfection.</p>
+    <div class="hero-btns">
+      <a href="#models" class="btn-primary">Explore Collection</a>
+      <a href="#experience" class="btn-ghost">Test Drive</a>
+    </div>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat-item"><div class="stat-num">37</div><div class="stat-label">Years of Excellence</div></div>
+    <div class="stat-item"><div class="stat-num">200+</div><div class="stat-label">Vehicles Delivered</div></div>
+    <div class="stat-item"><div class="stat-num">6</div><div class="stat-label">Award-Winning Models</div></div>
+  </div>
+
+  <div class="scroll-hint">
+    <span class="scroll-text">Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ── MODELS ── -->
+<section id="models">
+  <div class="models-header">
+    <div>
+      <span class="section-label reveal">Our Collection</span>
+      <h2 class="section-title reveal reveal-delay-1">Iconic <em>Models</em></h2>
+    </div>
+    <a href="#contact" class="btn-ghost reveal">View All</a>
+  </div>
+  <div class="models-grid">
+    <div class="model-card reveal">
+      <div class="model-visual">
+        <svg viewBox="0 0 320 180" width="100%" xmlns="http://www.w3.org/2000/svg">
+          <defs><radialGradient id="g1" cx="40%" cy="40%" r="60%"><stop offset="0%" stop-color="#2a1f0a"/><stop offset="100%" stop-color="#0a0800"/></radialGradient></defs>
+          <rect width="320" height="180" fill="#0f0c06"/>
+          <ellipse cx="160" cy="148" rx="130" ry="8" fill="rgba(184,150,62,0.08)"/>
+          <path d="M40,130 L40,105 Q44,88 62,80 L100,65 Q125,56 160,54 L210,54 Q245,54 265,63 L295,78 Q308,87 310,100 L310,130 Z" fill="url(#g1)" stroke="#1a1508" stroke-width="1"/>
+          <path d="M105,105 Q120,82 145,75 L200,70 Q225,70 238,78 L255,90 Q258,100 253,105 Z" fill="rgba(180,150,60,0.15)" stroke="rgba(184,150,62,0.3)" stroke-width="0.8"/>
+          <path d="M40,112 Q160,104 310,112" fill="none" stroke="rgba(184,150,62,0.4)" stroke-width="1"/>
+          <circle cx="90" cy="148" r="22" fill="#111" stroke="rgba(184,150,62,0.5)" stroke-width="1"/>
+          <circle cx="90" cy="148" r="16" fill="#1a1a1a"/>
+          <circle cx="90" cy="148" r="6" fill="#222" stroke="rgba(184,150,62,0.6)" stroke-width="1"/>
+          <circle cx="255" cy="148" r="22" fill="#111" stroke="rgba(184,150,62,0.5)" stroke-width="1"/>
+          <circle cx="255" cy="148" r="16" fill="#1a1a1a"/>
+          <circle cx="255" cy="148" r="6" fill="#222" stroke="rgba(184,150,62,0.6)" stroke-width="1"/>
+          <path d="M44,100 L52,98 Q58,92 65,90 L74,88 Q78,87 80,90 L80,98 Q72,104 58,105 L44,105 Z" fill="rgba(255,240,180,0.6)"/>
+          <text x="160" y="30" text-anchor="middle" fill="rgba(184,150,62,0.5)" font-size="9" font-family="Montserrat,sans-serif" letter-spacing="4">AURUM · PHANTOM</text>
+        </svg>
+      </div>
+      <div class="model-overlay"></div>
+      <div class="badge-new">New 2025</div>
+      <div class="model-info">
+        <div class="model-name">Phantom GT</div>
+        <div class="model-type">Grand Tourer · Coupe</div>
+        <div class="model-price">From ₹ 2.8 Crore</div>
+        <button class="model-cta">Configure &amp; Order</button>
+      </div>
+    </div>
+    <div class="model-card reveal reveal-delay-1">
+      <div class="model-visual" style="background:#0d0c10;">
+        <svg viewBox="0 0 320 180" width="100%" xmlns="http://www.w3.org/2000/svg">
+          <defs><radialGradient id="g2" cx="40%" cy="40%" r="60%"><stop offset="0%" stop-color="#12101a"/><stop offset="100%" stop-color="#080609"/></radialGradient></defs>
+          <rect width="320" height="180" fill="#0d0c10"/>
+          <ellipse cx="160" cy="148" rx="130" ry="8" fill="rgba(184,150,62,0.08)"/>
+          <path d="M30,130 L30,108 Q32,90 50,82 L90,68 Q120,58 160,56 L215,56 Q255,56 278,68 L305,84 Q314,95 314,108 L314,130 Z" fill="url(#g2)" stroke="#16141f" stroke-width="1"/>
+          <path d="M100,108 Q115,85 142,77 L195,72 Q225,72 242,81 L265,95 Q268,105 263,108 Z" fill="rgba(180,150,60,0.1)" stroke="rgba(184,150,62,0.25)" stroke-width="0.8"/>
+          <path d="M30,118 Q160,110 314,118" fill="none" stroke="rgba(184,150,62,0.35)" stroke-width="1"/>
+          <circle cx="88" cy="148" r="22" fill="#111" stroke="rgba(184,150,62,0.5)" stroke-width="1"/>
+          <circle cx="88" cy="148" r="16" fill="#1a1a1a"/>
+          <circle cx="88" cy="148" r="6" fill="#222" stroke="rgba(184,150,62,0.6)" stroke-width="1"/>
+          <circle cx="258" cy="148" r="22" fill="#111" stroke="rgba(184,150,62,0.5)" stroke-width="1"/>
+          <circle cx="258" cy="148" r="16" fill="#1a1a1a"/>
+          <circle cx="258" cy="148" r="6" fill="#222" stroke="rgba(184,150,62,0.6)" stroke-width="1"/>
+          <text x="160" y="30" text-anchor="middle" fill="rgba(184,150,62,0.5)" font-size="9" font-family="Montserrat,sans-serif" letter-spacing="4">AURUM · CELESTIA</text>
+        </svg>
+      </div>
+      <div class="model-overlay"></div>
+      <div class="model-info">
+        <div class="model-name">Celestia S</div>
+        <div class="model-type">Executive · Saloon</div>
+        <div class="model-price">From ₹ 1.9 Crore</div>
+        <button class="model-cta">Configure &amp; Order</button>
+      </div>
+    </div>
+    <div class="model-card reveal reveal-delay-2">
+      <div class="model-visual" style="background:#0a0c0a;">
+        <svg viewBox="0 0 320 180" width="100%" xmlns="http://www.w3.org/2000/svg">
+          <defs><radialGradient id="g3" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="#0d120a"/><stop offset="100%" stop-color="#060806"/></radialGradient></defs>
+          <rect width="320" height="180" fill="#0a0c0a"/>
+          <ellipse cx="160" cy="148" rx="130" ry="8" fill="rgba(184,150,62,0.08)"/>
+          <path d="M25,130 L25,112 Q26,95 42,88 L75,75 Q108,64 155,62 L205,62 Q248,62 272,73 L300,87 Q310,97 312,112 L312,130 Z" fill="url(#g3)" stroke="#0d1208" stroke-width="1"/>
+          <path d="M95,112 Q108,90 135,82 L188,76 Q218,76 236,84 L258,96 Q261,107 257,112 Z" fill="rgba(180,150,60,0.1)" stroke="rgba(184,150,62,0.25)" stroke-width="0.8"/>
+          <path d="M25,120 Q160,112 312,120" fill="none" stroke="rgba(184,150,62,0.3)" stroke-width="1"/>
+          <circle cx="85" cy="148" r="22" fill="#111" stroke="rgba(184,150,62,0.5)" stroke-width="1"/>
+          <circle cx="85" cy="148" r="16" fill="#1a1a1a"/>
+          <circle cx="85" cy="148" r="6" fill="#222" stroke="rgba(184,150,62,0.6)" stroke-width="1"/>
+          <circle cx="252" cy="148" r="22" fill="#111" stroke="rgba(184,150,62,0.5)" stroke-width="1"/>
+          <circle cx="252" cy="148" r="16" fill="#1a1a1a"/>
+          <circle cx="252" cy="148" r="6" fill="#222" stroke="rgba(184,150,62,0.6)" stroke-width="1"/>
+          <text x="160" y="30" text-anchor="middle" fill="rgba(184,150,62,0.5)" font-size="9" font-family="Montserrat,sans-serif" letter-spacing="4">AURUM · VERDE</text>
+        </svg>
+      </div>
+      <div class="model-overlay"></div>
+      <div class="model-info">
+        <div class="model-name">Verde Edition</div>
+        <div class="model-type">Hybrid · Touring</div>
+        <div class="model-price">From ₹ 2.2 Crore</div>
+        <button class="model-cta">Configure &amp; Order</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FEATURES ── -->
+<section id="features">
+  <div style="text-align:center;">
+    <span class="section-label reveal">Why Aurum</span>
+    <h2 class="section-title reveal reveal-delay-1">Crafted for <em>Perfection</em></h2>
+  </div>
+  <div class="features-grid">
+    <div class="feature-item reveal reveal-delay-1">
+      <div class="feature-icon">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <path d="M14 4L16.5 10H23L18 14L20 21L14 17L8 21L10 14L5 10H11.5Z" stroke="#B8963E" stroke-width="1" fill="none"/>
+        </svg>
+      </div>
+      <div class="feature-title">Artisan Craft</div>
+      <p class="feature-desc">Every detail hand-finished by master craftsmen with decades of heritage expertise.</p>
+    </div>
+    <div class="feature-item reveal reveal-delay-2">
+      <div class="feature-icon">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <circle cx="14" cy="14" r="10" stroke="#B8963E" stroke-width="1"/>
+          <path d="M14 8V14L18 17" stroke="#B8963E" stroke-width="1" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="feature-title">Heritage Legacy</div>
+      <p class="feature-desc">Over three decades of redefining what luxury means in the automotive world.</p>
+    </div>
+    <div class="feature-item reveal reveal-delay-3">
+      <div class="feature-icon">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <path d="M14 4C9 4 5 8 5 13C5 18 9 22 14 22C15 22 16 24 14 24C10 24 4 20 4 13C4 7 8.5 3 14 3Z" stroke="#B8963E" stroke-width="1"/>
+          <path d="M14 4C19 4 23 8 23 13C23 18 19 22 14 22C13 22 12 24 14 24C18 24 24 20 24 13C24 7 19.5 3 14 3Z" stroke="#B8963E" stroke-width="1"/>
+          <circle cx="14" cy="13" r="3" stroke="#B8963E" stroke-width="1"/>
+        </svg>
+      </div>
+      <div class="feature-title">Global Service</div>
+      <p class="feature-desc">Concierge support and service centres across 40+ countries worldwide.</p>
+    </div>
+    <div class="feature-item reveal reveal-delay-4">
+      <div class="feature-icon">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <path d="M14 5L6 9V14C6 18.4 9.4 22.5 14 24C18.6 22.5 22 18.4 22 14V9L14 5Z" stroke="#B8963E" stroke-width="1" fill="none"/>
+          <path d="M10 14L13 17L19 11" stroke="#B8963E" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="feature-title">5-Year Warranty</div>
+      <p class="feature-desc">Comprehensive 5-year manufacturer warranty with unlimited mileage coverage.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── EXPERIENCE ── -->
+<section id="experience" style="padding:0;">
+  <div class="exp-grid">
+    <div class="exp-visual">
+      <svg viewBox="0 0 400 500" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" style="position:absolute;inset:0;">
+        <defs>
+          <radialGradient id="intGrad" cx="50%" cy="40%" r="70%">
+            <stop offset="0%" stop-color="#2a1e08"/>
+            <stop offset="100%" stop-color="#0a0800"/>
+          </radialGradient>
+          <linearGradient id="leatherGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#1a1208"/>
+            <stop offset="50%" stop-color="#0f0c05"/>
+            <stop offset="100%" stop-color="#080600"/>
+          </linearGradient>
+        </defs>
+        <rect width="400" height="500" fill="url(#intGrad)"/>
+        <path d="M20,200 Q50,160 200,150 Q350,160 380,200 L380,260 Q200,240 20,260 Z" fill="#0d0b05"/>
+        <path d="M20,200 Q200,190 380,200" fill="none" stroke="rgba(184,150,62,0.3)" stroke-width="1"/>
+        <circle cx="130" cy="240" r="50" fill="none" stroke="rgba(184,150,62,0.5)" stroke-width="1.5"/>
+        <circle cx="130" cy="240" r="35" fill="none" stroke="rgba(184,150,62,0.2)" stroke-width="1"/>
+        <circle cx="130" cy="240" r="8" fill="#111" stroke="rgba(184,150,62,0.6)" stroke-width="1.5"/>
+        <line x1="130" y1="192" x2="130" y2="205" stroke="rgba(184,150,62,0.5)" stroke-width="2" stroke-linecap="round"/>
+        <line x1="130" y1="275" x2="130" y2="288" stroke="rgba(184,150,62,0.5)" stroke-width="2" stroke-linecap="round"/>
+        <line x1="82"  y1="240" x2="95"  y2="240" stroke="rgba(184,150,62,0.5)" stroke-width="2" stroke-linecap="round"/>
+        <line x1="165" y1="240" x2="178" y2="240" stroke="rgba(184,150,62,0.5)" stroke-width="2" stroke-linecap="round"/>
+        <rect x="195" y="185" width="120" height="75" rx="4" fill="#080808"/>
+        <rect x="197" y="187" width="116" height="71" rx="3" fill="#060a12"/>
+        <text x="255" y="210" text-anchor="middle" fill="rgba(184,150,62,0.7)" font-size="8" font-family="Montserrat,sans-serif" letter-spacing="2">NAVIGATION</text>
+        <circle cx="255" cy="232" r="3" fill="rgba(184,150,62,0.5)"/>
+        <text x="255" y="250" text-anchor="middle" fill="rgba(255,255,255,0.3)" font-size="7" font-family="Montserrat,sans-serif">24°C · Pune</text>
+        <ellipse cx="130" cy="178" rx="55" ry="20" fill="#060604"/>
+        <ellipse cx="130" cy="178" rx="50" ry="17" fill="none" stroke="rgba(184,150,62,0.2)" stroke-width="1"/>
+        <path d="M95,185 A35,35 0 0,1 165,185" fill="none" stroke="rgba(184,150,62,0.4)" stroke-width="1.5"/>
+        <text x="130" y="180" text-anchor="middle" fill="rgba(255,255,255,0.6)" font-size="7" font-family="Montserrat,sans-serif">120</text>
+        <path d="M20,290 Q30,270 80,265 L140,265 Q175,270 185,290 L185,420 Q175,440 100,442 Q30,440 20,420 Z" fill="url(#leatherGrad)" stroke="rgba(184,150,62,0.2)" stroke-width="1"/>
+        <path d="M40,290 Q100,282 165,290" fill="none" stroke="rgba(184,150,62,0.15)" stroke-width="1" stroke-dasharray="4,3"/>
+        <path d="M215,290 Q225,270 275,265 L335,265 Q370,270 380,290 L380,420 Q370,440 295,442 Q225,440 215,420 Z" fill="url(#leatherGrad)" stroke="rgba(184,150,62,0.2)" stroke-width="1"/>
+        <radialGradient id="vig" cx="50%" cy="50%" r="50%"><stop offset="60%" stop-color="transparent"/><stop offset="100%" stop-color="rgba(0,0,0,0.7)"/></radialGradient>
+        <rect width="400" height="500" fill="url(#vig)"/>
+      </svg>
+      <div style="position:absolute;bottom:32px;left:32px;">
+        <div style="font-size:9px;letter-spacing:4px;color:rgba(184,150,62,0.7);text-transform:uppercase;margin-bottom:8px;">Interior Experience</div>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:300;color:#FAFAF8;">Phantom GT</div>
+      </div>
+    </div>
+    <div class="exp-content">
+      <span class="section-label reveal">The Experience</span>
+      <h2 class="section-title reveal reveal-delay-1">Every Detail<br><em>Intentional</em></h2>
+      <p class="reveal reveal-delay-2">Step inside and discover a world where every surface, scent, and sound has been curated to deliver unmatched sensory luxury.</p>
+      <ul class="exp-list">
+        <li class="reveal reveal-delay-1">Semi-aniline Nappa leather upholstery</li>
+        <li class="reveal reveal-delay-2">Bespoke 22-speaker audio architecture</li>
+        <li class="reveal reveal-delay-3">Hand-polished walnut &amp; carbon inlays</li>
+        <li class="reveal reveal-delay-4">Ambient 64-colour lighting matrix</li>
+      </ul>
+      <div style="margin-top:40px;" class="reveal reveal-delay-4">
+        <a href="#contact" class="btn-primary">Book Interior Tour</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── TESTIMONIALS ── -->
+<section id="testimonials">
+  <span class="section-label reveal">Client Stories</span>
+  <h2 class="section-title reveal reveal-delay-1">Words from Our <em>Patrons</em></h2>
+  <div class="testimonials-grid">
+    <div class="testimonial-card reveal reveal-delay-1">
+      <div class="testimonial-quote">"</div>
+      <p class="testimonial-text">Acquiring the Phantom GT was more than buying a car — it was an initiation into a world of artistry I hadn't known existed in engineering.</p>
+      <div class="testimonial-author">Rajiv Mehta · Mumbai</div>
+    </div>
+    <div class="testimonial-card reveal reveal-delay-2">
+      <div class="testimonial-quote">"</div>
+      <p class="testimonial-text">The Aurum showroom experience alone is worth the visit. From first consultation to delivery, every moment felt entirely bespoke.</p>
+      <div class="testimonial-author">Priya Nair · Bangalore</div>
+    </div>
+    <div class="testimonial-card reveal reveal-delay-3">
+      <div class="testimonial-quote">"</div>
+      <p class="testimonial-text">Nothing compares to the sheer refinement and attention to detail that Aurum delivers. I've owned vehicles from several prestige marques.</p>
+      <div class="testimonial-author">Arun Sharma · Delhi</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CONTACT ── -->
+<section id="contact">
+  <div class="contact-info">
+    <span class="section-label reveal">Visit Us</span>
+    <h3 class="reveal reveal-delay-1">Our <em>Showroom</em><br>Awaits You</h3>
+    <div class="gold-divider reveal reveal-delay-2"></div>
+    <div class="showroom-details reveal reveal-delay-2">
+      <div class="detail-row">
+        <span class="detail-label">Address</span>
+        <span class="detail-value">12, Koregaon Park Road<br>Pune, Maharashtra 411001</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Hours</span>
+        <span class="detail-value">Mon – Sat: 10:00 – 19:00<br>Sunday: By Appointment</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Phone</span>
+        <span class="detail-value">+91 20 4128 9900</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Email</span>
+        <span class="detail-value">experience@aurummotors.in</span>
+      </div>
+    </div>
+  </div>
+  <div>
+    <span class="section-label reveal">Private Enquiry</span>
+    <h3 class="section-title reveal reveal-delay-1" style="font-size:clamp(28px,4vw,36px);margin-bottom:40px;">Request a <em>Consultation</em></h3>
+    <div class="contact-form reveal reveal-delay-2">
+      <div class="form-group">
+        <input type="text" id="name" placeholder=" ">
+        <label for="name">Full Name</label>
+      </div>
+      <div class="form-group">
+        <input type="email" id="email" placeholder=" ">
+        <label for="email">Email Address</label>
+      </div>
+      <div class="form-group">
+        <input type="tel" id="phone" placeholder=" ">
+        <label for="phone">Phone Number</label>
+      </div>
+      <div class="form-group">
+        <select id="model">
+          <option value="" disabled selected></option>
+          <option>Phantom GT</option>
+          <option>Celestia S</option>
+          <option>Verde Edition</option>
+          <option>General Enquiry</option>
+        </select>
+        <label for="model" style="top:20px;">Model of Interest</label>
+      </div>
+      <button class="form-submit" onclick="handleSubmit()">Send Enquiry</button>
+      <p id="form-success" style="display:none;margin-top:16px;font-size:11px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;">✓ &nbsp; Thank you. We'll be in touch shortly.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="logo">AURUM <span>Motors</span></div>
+      <p>Where precision engineering meets timeless elegance. Crafting extraordinary driving experiences since 1987.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Models</h4>
+      <ul>
+        <li><a href="#">Phantom GT</a></li>
+        <li><a href="#">Celestia S</a></li>
+        <li><a href="#">Verde Edition</a></li>
+        <li><a href="#">Special Editions</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Ownership</h4>
+      <ul>
+        <li><a href="#">Finance &amp; Leasing</a></li>
+        <li><a href="#">Service &amp; Parts</a></li>
+        <li><a href="#">Warranty</a></li>
+        <li><a href="#">Insurance</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">About Aurum</a></li>
+        <li><a href="#">Showrooms</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Press</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-copy">© 2025 Aurum Motors Pvt. Ltd. All rights reserved.</span>
+    <div class="footer-socials">
+      <a href="#">Instagram</a>
+      <a href="#">LinkedIn</a>
+      <a href="#">YouTube</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  /* ── Custom cursor (desktop only) ── */
+  const cursor = document.getElementById('cursor');
+  const ring   = document.getElementById('cursor-ring');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top  = e.clientY + 'px';
+    setTimeout(() => {
+      ring.style.left = e.clientX + 'px';
+      ring.style.top  = e.clientY + 'px';
+    }, 80);
+  });
+  document.querySelectorAll('a, button, .model-card').forEach(el => {
+    el.addEventListener('mouseenter', () => { cursor.style.width = cursor.style.height = '14px'; ring.style.width = ring.style.height = '56px'; ring.style.opacity = '0.5'; });
+    el.addEventListener('mouseleave', () => { cursor.style.width = cursor.style.height = '8px';  ring.style.width = ring.style.height = '36px'; ring.style.opacity = '1'; });
+  });
+
+  /* ── Nav scroll ── */
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 80);
+  });
+
+  /* ── Hamburger menu ── */
+  function toggleMenu() {
+    const h = document.getElementById('hamburger');
+    const m = document.getElementById('mobileMenu');
+    h.classList.toggle('open');
+    m.classList.toggle('open');
+    document.body.style.overflow = m.classList.contains('open') ? 'hidden' : '';
+  }
+
+  /* ── Scroll reveal ── */
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(r => observer.observe(r));
+
+  /* ── Floating particles ── */
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.animationDuration = (6 + Math.random() * 8) + 's';
+    p.style.animationDelay    = (Math.random() * 10) + 's';
+    p.style.width = p.style.height = Math.random() > 0.5 ? '1px' : '2px';
+    container.appendChild(p);
+  }
+
+  /* ── Form submit ── */
+  function handleSubmit() {
+    const name  = document.getElementById('name').value;
+    const email = document.getElementById('email').value;
+    if (name && email) document.getElementById('form-success').style.display = 'block';
+  }
+</script>
+</body>
+</html>
